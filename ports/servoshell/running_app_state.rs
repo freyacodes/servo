@@ -7,6 +7,8 @@
 use std::cell::{Cell, Ref, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
+use std::thread;
+use std::time::Duration;
 
 use crossbeam_channel::{Receiver, Sender, unbounded};
 use euclid::Rect;
@@ -31,10 +33,10 @@ use servo::{
     AllowOrDenyRequest, AuthenticationRequest, BluetoothDeviceSelectionRequest, CSSPixel,
     ConsoleLogLevel, CreateNewWebViewRequest, DeviceIntPoint, DeviceIntSize, EmbedderControl,
     EmbedderControlId, EventLoopWaker, GenericSender, InputEvent, InputEventId, InputEventResult,
-    JSValue, LoadStatus, PermissionRequest, PrefValue, Preferences, ScreenshotCaptureError, Servo,
-    ServoDelegate, ServoError, UserContentManager, WebDriverCommandMsg, WebDriverJSResult,
-    WebDriverLoadStatus, WebDriverLoadStatusMessage, WebDriverScriptCommand, WebDriverSenders,
-    WebView, WebViewDelegate, WebViewId,
+    JSValue, LoadStatus, PermissionRequest, PrefValue, Preferences, ResponseDispositionRequest,
+    ScreenshotCaptureError, Servo, ServoDelegate, ServoError, UserContentManager,
+    WebDriverCommandMsg, WebDriverJSResult, WebDriverLoadStatus, WebDriverLoadStatusMessage,
+    WebDriverScriptCommand, WebDriverSenders, WebView, WebViewDelegate, WebViewId,
 };
 use url::Url;
 
@@ -751,6 +753,15 @@ impl WebViewDelegate for RunningAppState {
     ) {
         self.platform_window_for_webview(&webview)
             .show_http_authentication_dialog(webview.id(), authentication_request);
+    }
+
+    fn request_response_disposition(&self, _webview: WebView, request: ResponseDispositionRequest) {
+        println!("request_response_disposition");
+        thread::spawn(move || {
+            println!("Waiting 3 seconds");
+            thread::sleep(Duration::from_secs(3));
+            request.continue_navigation();
+        });
     }
 
     fn request_create_new(&self, parent_webview: WebView, request: CreateNewWebViewRequest) {
