@@ -114,7 +114,8 @@ use crate::site_data_manager::{CookieOperationResponse, SiteDataManager};
 use crate::webview::{MINIMUM_WEBVIEW_SIZE, WebView, WebViewInner};
 use crate::webview_delegate::{
     AllowOrDenyRequest, AuthenticationRequest, BluetoothDeviceSelectionRequest, EmbedderControl,
-    FilePicker, NavigationRequest, PermissionRequest, ProtocolHandlerRegistration, WebResourceLoad,
+    FilePicker, NavigationRequest, PermissionRequest, ProtocolHandlerRegistration,
+    ResponseDispositionRequest, WebResourceLoad,
 };
 
 #[cfg(all(
@@ -592,6 +593,24 @@ impl ServoInner {
                     );
                 }
             },
+            EmbedderMsg::RequestNavigationResponseDisposition {
+                webview_id,
+                url,
+                mime_string,
+                reply_channel,
+            } => {
+                if let Some(webview) = self.get_webview_handle(webview_id) {
+                    dbg!("Navigation with mime string", mime_string);
+                    let request = ResponseDispositionRequest {
+                        url: url.into_url(),
+                        callback: reply_channel,
+                        response_sent: false,
+                    };
+                    webview
+                        .delegate()
+                        .request_response_disposition(webview, request);
+                }
+            },
             EmbedderMsg::AllowUnload(webview_id, response_sender) => {
                 if let Some(webview) = self.get_webview_handle(webview_id) {
                     let request = AllowOrDenyRequest::new(
@@ -651,6 +670,7 @@ impl ServoInner {
                 }
             },
             EmbedderMsg::NotifyLoadStatusChanged(webview_id, load_status) => {
+                dbg!(load_status);
                 if let Some(webview) = self.get_webview_handle(webview_id) {
                     webview.set_load_status(load_status);
                 }
