@@ -156,6 +156,15 @@ impl HTMLAnchorElementMethods<crate::DomTypeHolder> for HTMLAnchorElement {
             .set_text_content_for_element(cx, Some(value))
     }
 
+    // <https://html.spec.whatwg.org/multipage/#dom-a-download>
+    make_getter!(Download, "download");
+
+    // <https://html.spec.whatwg.org/multipage/#dom-a-download>
+    fn SetDownload(&self, cx: &mut JSContext, download: DOMString) {
+        self.upcast::<Element>()
+            .set_string_attribute(cx, &local_name!("download"), download);
+    }
+
     // https://html.spec.whatwg.org/multipage/#dom-a-rel
     make_getter!(Rel, "rel");
 

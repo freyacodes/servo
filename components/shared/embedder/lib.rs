@@ -572,6 +572,8 @@ pub enum EmbedderMsg {
     InputEventsHandled(WebViewId, Vec<InputEventOutcome>),
     /// Send the embedder an accessibility tree update.
     AccessibilityTreeUpdate(WebViewId, TreeUpdate, Epoch),
+    /// Ask the embedder whether to allow a download initiated by a hyperlink
+    RequestHyperlinkDownload(WebViewId, ServoUrl, GenericCallback<AllowOrDeny>),
 }
 
 impl Debug for EmbedderMsg {

@@ -819,6 +819,23 @@ impl Event {
         )
     }
 
+    /// <https://html.spec.whatwg.org/multipage/browsing-the-web.html#event-uni>
+    /// Note: Only call during activation behavior
+    pub(crate) fn get_user_navigation_involvement(&self) -> UserNavigationInvolvement {
+        // 1: Assert: this algorithm is being called as part of an activation behavior definition.
+
+        // 2: Assert: event's type is "click".
+        debug_assert!(self.type_() == atom!("click"));
+
+        // 3: If event's isTrusted is initialized to true, then return "activation".
+        if DomEventTrait::IsTrusted(self) {
+            return UserNavigationInvolvement::Activation;
+        }
+
+        // 4: Return None
+        UserNavigationInvolvement::None
+    }
+
     /// <https://dom.spec.whatwg.org/#firing-events>
     pub(crate) fn fire(&self, cx: &mut JSContext, target: &EventTarget) -> bool {
         self.set_trusted(true);
@@ -1524,4 +1541,16 @@ impl DomEventTrait<crate::DomTypeHolder> for Event {
     fn fire(&self, cx: &mut js::context::JSContext, target: &EventTarget) {
         Event::fire(self, cx, target);
     }
+}
+
+/// <https://html.spec.whatwg.org/multipage/browsing-the-web.html#user-navigation-involvement>
+#[derive(Clone, Copy, MallocSizeOf, PartialEq, Default)]
+pub(crate) enum UserNavigationInvolvement {
+    /// The navigation was initiated by the user via browser UI mechanisms.
+    BrowserUI,
+    /// The navigation was initiated by the user via the activation behavior of an element.
+    Activation,
+    /// The navigation was not initiated by the user.
+    #[default]
+    None,
 }

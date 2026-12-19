@@ -1098,6 +1098,19 @@ pub trait WebViewDelegate {
         _tree_update: accesskit::TreeUpdate,
     ) {
     }
+
+    /// Triggered when a hyperlink within this [`WebView`] has been activated as a download link,
+    /// typically as a hyperlink with a 'download' attribute.
+    ///
+    /// Allowing this request may initiate a download for the given [Url]. No action is taken by
+    /// default. No navigation will take place in either case.
+    fn request_hyperlink_download(
+        &self,
+        _webview: WebView,
+        _url: Url,
+        _allow_deny_request: AllowOrDenyRequest,
+    ) {
+    }
 }
 
 pub(crate) struct DefaultWebViewDelegate;

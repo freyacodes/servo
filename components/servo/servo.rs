@@ -873,6 +873,18 @@ impl ServoInner {
                     webview.process_accessibility_tree_update(tree_update, epoch);
                 }
             },
+            EmbedderMsg::RequestHyperlinkDownload(webview_id, url, callback) => {
+                if let Some(webview) = self.get_webview_handle(webview_id) {
+                    let request = AllowOrDenyRequest::new_from_callback(
+                        callback,
+                        AllowOrDeny::Deny,
+                        self.servo_errors.sender(),
+                    );
+                    webview
+                        .delegate()
+                        .request_hyperlink_download(webview, url.into_url(), request);
+                }
+            },
         }
     }
 

@@ -71,6 +71,15 @@ impl SVGAElement {
 }
 
 impl SVGAElementMethods<crate::DomTypeHolder> for SVGAElement {
+    // <https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__rel>
+    make_getter!(Download, "download");
+
+    // <https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__rel>
+    fn SetDownload(&self, cx: &mut JSContext, download: DOMString) {
+        self.upcast::<Element>()
+            .set_string_attribute(cx, &local_name!("download"), download);
+    }
+
     // https://svgwg.org/svg2-draft/linking.html#__svg__SVGAElement__rel
     make_getter!(Rel, "rel");
 

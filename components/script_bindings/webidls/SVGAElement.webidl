@@ -6,7 +6,7 @@
 [Exposed=Window]
 interface SVGAElement : SVGGraphicsElement {
   //[SameObject] readonly attribute SVGAnimatedString target;
-  //attribute DOMString download;
+  attribute DOMString download;
   //attribute USVString ping;
   attribute DOMString rel;
   [SameObject, PutForwards=value] readonly attribute DOMTokenList relList;
